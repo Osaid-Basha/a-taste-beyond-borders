@@ -2,13 +2,16 @@ import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
-import type { Language, SceneId } from './types/exhibition';
+import type { HikawatiActionType, Language, SceneId } from './types/exhibition';
 import { OpeningSequence } from './components/OpeningSequence';
 import { TopNav } from './components/TopNav';
 import { GoldenTahiniRibbon } from './components/GoldenTahiniRibbon';
+import { GuidedDiscoveryBar } from './components/GuidedDiscoveryBar';
+import { HikawatiAssistant } from './components/HikawatiAssistant';
 import { HeroSection } from './components/scenes/HeroSection';
 import { Scene01Heritage } from './components/scenes/Scene01Heritage';
 import { Scene02Craft } from './components/scenes/Scene02Craft';
+import { TASTE_CREATIONS } from './data/brandStory';
 
 const Scene03Taste = lazy(() =>
   import('./components/scenes/Scene03Taste').then((m) => ({ default: m.Scene03Taste }))
@@ -33,6 +36,10 @@ export function App() {
   );
   const [showIntro, setShowIntro] = useState<boolean>(true);
   const [activeScene, setActiveScene] = useState<SceneId>('hero');
+  const [selectedProductId, setSelectedProductId] = useState<string>(TASTE_CREATIONS[0].id);
+  const [beyondFocus, setBeyondFocus] = useState<'nablus' | 'crossing' | 'canada'>('canada');
+  const [guidedMode, setGuidedMode] = useState<boolean>(false);
+  const [hikawatiOpen, setHikawatiOpen] = useState<boolean>(false);
 
   const lenisRef = useRef<Lenis | null>(null);
 
@@ -119,16 +126,45 @@ export function App() {
 
   const jumpToScene = useCallback(
     (id: SceneId) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      if (lenisRef.current && !reducedMotion) {
-        lenisRef.current.scrollTo(el, { offset: -54 });
-      } else {
-        el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
-      }
-      setActiveScene(id);
+      const performScroll = (attemptsLeft: number) => {
+        const el = document.getElementById(id);
+        if (!el) {
+          if (attemptsLeft > 0) {
+            window.setTimeout(() => performScroll(attemptsLeft - 1), 120);
+          }
+          return;
+        }
+        if (lenisRef.current && !reducedMotion) {
+          lenisRef.current.scrollTo(el, { offset: -54 });
+        } else {
+          el.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'start' });
+        }
+        setActiveScene(id);
+      };
+      performScroll(6);
     },
     [reducedMotion]
+  );
+
+  const handleExecuteAction = useCallback(
+    (action: HikawatiActionType) => {
+      if (action.startsWith('product:')) {
+        const prodId = action.replace('product:', '');
+        setSelectedProductId(prodId);
+        jumpToScene('taste');
+        return;
+      }
+      if (action === 'beyond:nablus' || action === 'beyond:canada') {
+        setBeyondFocus(action === 'beyond:nablus' ? 'nablus' : 'canada');
+        jumpToScene('beyond');
+        return;
+      }
+      if (action.startsWith('scroll:')) {
+        const target = action.replace('scroll:', '') as SceneId;
+        jumpToScene(target);
+      }
+    },
+    [jumpToScene]
   );
 
   return (
@@ -158,6 +194,7 @@ export function App() {
           lang={lang}
           reducedMotion={reducedMotion}
           onBeginJourney={() => jumpToScene('heritage')}
+          onOpenHikawati={() => setHikawatiOpen(true)}
         />
 
         <Scene01Heritage lang={lang} reducedMotion={reducedMotion} />
@@ -170,11 +207,41 @@ export function App() {
             </div>
           }
         >
-          <Scene03Taste lang={lang} reducedMotion={reducedMotion} />
-          <Scene04Beyond lang={lang} reducedMotion={reducedMotion} />
+          <Scene03Taste
+            lang={lang}
+            reducedMotion={reducedMotion}
+            selectedProductId={selectedProductId}
+            onSelectProduct={setSelectedProductId}
+          />
+          <Scene04Beyond
+            lang={lang}
+            reducedMotion={reducedMotion}
+            beyondFocus={beyondFocus}
+            onChangeBeyondFocus={setBeyondFocus}
+          />
           <Scene05Finale lang={lang} onReplayIntro={handleReplayIntro} />
         </Suspense>
       </main>
+
+      {!showIntro && (
+        <>
+          <GuidedDiscoveryBar
+            lang={lang}
+            activeScene={activeScene}
+            guidedActive={guidedMode}
+            onToggleGuided={setGuidedMode}
+            onSelectScene={jumpToScene}
+          />
+
+          <HikawatiAssistant
+            siteLang={lang}
+            reducedMotion={reducedMotion}
+            open={hikawatiOpen}
+            onOpenChange={setHikawatiOpen}
+            onExecuteAction={handleExecuteAction}
+          />
+        </>
+      )}
     </div>
   );
 }

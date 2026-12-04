@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react';
-import { Globe, RotateCcw } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Globe, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import type { Language, SceneId } from '../types/exhibition';
 import { BRAND, NAV_LINKS, UI, t } from '../data/brandStory';
+import { ambientSound } from '../utils/ambientSound';
 
 interface TopNavProps {
   lang: Language;
@@ -19,6 +20,12 @@ export function TopNav({
   onReplayIntro,
 }: TopNavProps) {
   const progressRef = useRef<HTMLDivElement | null>(null);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+
+  const handleToggleSound = () => {
+    const next = ambientSound.toggle();
+    setSoundEnabled(next);
+  };
 
   // GPU-composited progress bar update without triggering React re-renders on scroll
   useEffect(() => {
@@ -136,6 +143,21 @@ export function TopNav({
               </button>
             ))}
           </div>
+
+          <button
+            type="button"
+            onClick={handleToggleSound}
+            aria-pressed={soundEnabled}
+            title={t(soundEnabled ? UI.soundOn : UI.soundOff, lang)}
+            aria-label={t(soundEnabled ? UI.soundOn : UI.soundOff, lang)}
+            className={`inline-flex rounded-sm border p-1.5 transition ${
+              soundEnabled
+                ? 'border-[#C3A064] bg-[#C3A064]/20 text-[#C3A064]'
+                : 'border-[#C3A064]/25 text-[#EDE1CA]/75 hover:border-[#C3A064] hover:text-[#EDE1CA]'
+            }`}
+          >
+            {soundEnabled ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+          </button>
 
           <button
             type="button"

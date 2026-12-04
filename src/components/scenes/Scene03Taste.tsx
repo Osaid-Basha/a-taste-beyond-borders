@@ -1,21 +1,41 @@
-import { useState } from 'react';
-import { Sparkles, Eye } from 'lucide-react';
+import { Suspense, lazy, useState } from 'react';
+import { Box, Eye, Sparkles } from 'lucide-react';
 import type { Language } from '../../types/exhibition';
 import { SCENE_COPY, TASTE_CREATIONS, t } from '../../data/brandStory';
+import { supportsWebGL } from '../../utils/webglSupport';
+
+const Product3DViewer = lazy(() =>
+  import('../three/Product3DViewer').then((m) => ({ default: m.Product3DViewer }))
+);
 
 interface Scene03TasteProps {
   lang: Language;
   reducedMotion: boolean;
+  selectedProductId?: string;
+  onSelectProduct?: (id: string) => void;
 }
 
-export function Scene03Taste({ lang, reducedMotion }: Scene03TasteProps) {
-  const [selectedId, setSelectedId] = useState(TASTE_CREATIONS[0].id);
+export function Scene03Taste({
+  lang,
+  reducedMotion,
+  selectedProductId,
+  onSelectProduct,
+}: Scene03TasteProps) {
+  const [internalId, setInternalId] = useState(TASTE_CREATIONS[0].id);
   const [showDetail, setShowDetail] = useState(false);
   const [comparePackaging, setComparePackaging] = useState(false);
+  const [webglFallback, setWebglFallback] = useState(false);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+
+  const selectedId = selectedProductId ?? internalId;
+  const setSelectedId = (id: string) => {
+    setInternalId(id);
+    onSelectProduct?.(id);
+  };
 
   const copy = SCENE_COPY.scene03;
   const active = TASTE_CREATIONS.find((item) => item.id === selectedId) ?? TASTE_CREATIONS[0];
+  const use3D = !reducedMotion && !webglFallback && !showDetail && supportsWebGL();
   const heroImage = comparePackaging
     ? '/assets/pkg-bilingual-label.webp'
     : showDetail && active.detailImage
@@ -105,42 +125,79 @@ export function Scene03Taste({ lang, reducedMotion }: Scene03TasteProps) {
                         : 'Envisioned For Tomorrow'}
                 </span>
 
-                {!comparePackaging && active.detailImage && (
-                  <button
-                    type="button"
-                    onClick={() => setShowDetail((v) => !v)}
-                    className="inline-flex items-center gap-1.5 rounded-sm border border-[#C3A064]/35 px-3 py-1 text-[11px] font-medium text-[#EDE1CA]/85 hover:border-[#C3A064]"
-                  >
-                    <Eye className="h-3.5 w-3.5 text-[#C3A064]" aria-hidden="true" />
-                    <span>
-                      {showDetail
-                        ? lang === 'ar'
-                          ? 'العبوة الكاملة'
-                          : 'Signature View'
-                        : lang === 'ar'
-                          ? 'نظرة عن قرب'
-                          : 'Closer Look'}
+                <div className="flex items-center gap-2">
+                  {use3D && (
+                    <span className="inline-flex items-center gap-1 rounded-sm border border-[#C3A064]/35 bg-[#C3A064]/12 px-2 py-0.5 text-[10px] font-medium tracking-wider text-[#C3A064] uppercase">
+                      <Box className="h-3 w-3" aria-hidden="true" />
+                      3D
                     </span>
-                  </button>
-                )}
+                  )}
+                  {!comparePackaging && active.detailImage && (
+                    <button
+                      type="button"
+                      onClick={() => setShowDetail((v) => !v)}
+                      className="inline-flex items-center gap-1.5 rounded-sm border border-[#C3A064]/35 px-3 py-1 text-[11px] font-medium text-[#EDE1CA]/85 hover:border-[#C3A064]"
+                    >
+                      <Eye className="h-3.5 w-3.5 text-[#C3A064]" aria-hidden="true" />
+                      <span>
+                        {showDetail
+                          ? lang === 'ar'
+                            ? 'العرض ثلاثي الأبعاد'
+                            : '3D Pedestal'
+                          : lang === 'ar'
+                            ? 'نظرة عن قرب'
+                            : 'Photo Detail'}
+                      </span>
+                    </button>
+                  )}
+                </div>
               </div>
 
-              <div
-                className="relative z-10 my-6 flex h-72 w-full items-center justify-center transition-transform duration-300 ease-out sm:h-80"
-                style={{
-                  transform: reducedMotion
-                    ? undefined
-                    : `perspective(950px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
-                }}
-              >
-                <img
-                  key={heroImage}
-                  src={heroImage}
-                  alt={comparePackaging ? 'Envisioned bilingual packaging concept' : t(active.name, lang)}
-                  loading="lazy"
-                  className="max-h-full max-w-[90%] rounded-sm object-contain drop-shadow-[0_26px_42px_rgba(0,0,0,0.72)]"
-                />
-              </div>
+              {use3D ? (
+                <div className="relative z-10 my-4 w-full">
+                  <Suspense
+                    fallback={
+                      <div className="flex h-full items-center justify-center">
+                        <img
+                          src={heroImage}
+                          alt={t(active.name, lang)}
+                          className="max-h-72 w-auto object-contain"
+                        />
+                      </div>
+                    }
+                  >
+                    <Product3DViewer
+                      key={`${active.id}-${comparePackaging ? 'world' : 'origin'}`}
+                      creation={active}
+                      lang={lang}
+                      reducedMotion={reducedMotion}
+                      showWorldDress={comparePackaging}
+                      onFallbackRequested={() => setWebglFallback(true)}
+                    />
+                  </Suspense>
+                </div>
+              ) : (
+                <div
+                  className="relative z-10 my-6 flex h-72 w-full items-center justify-center transition-transform duration-300 ease-out sm:h-80"
+                  style={{
+                    transform: reducedMotion
+                      ? undefined
+                      : `perspective(950px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                  }}
+                >
+                  <img
+                    key={heroImage}
+                    src={heroImage}
+                    alt={
+                      comparePackaging
+                        ? 'Envisioned bilingual packaging concept'
+                        : t(active.name, lang)
+                    }
+                    loading="lazy"
+                    className="max-h-full max-w-[90%] rounded-sm object-contain drop-shadow-[0_26px_42px_rgba(0,0,0,0.72)]"
+                  />
+                </div>
+              )}
 
               <div className="relative z-10 text-center">
                 {!comparePackaging ? (

@@ -83,6 +83,19 @@ export function SesameCanvas({
 
     let isVisible = true;
     let rafId = 0;
+    const pointer = { x: -9999, y: -9999, active: false };
+
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
+      pointer.active =
+        pointer.x >= 0 && pointer.x <= rect.width && pointer.y >= 0 && pointer.y <= rect.height;
+    };
+
+    const onPointerLeave = () => {
+      pointer.active = false;
+    };
 
     const stopLoop = () => {
       if (rafId) {
@@ -109,6 +122,19 @@ export function SesameCanvas({
           s.vx *= 0.975;
           s.vy *= 0.975;
         }
+        if (pointer.active) {
+          const dx = s.x - pointer.x;
+          const dy = s.y - pointer.y;
+          const distSq = dx * dx + dy * dy;
+          if (distSq > 4 && distSq < 14400) {
+            const dist = Math.sqrt(distSq);
+            const force = (1 - dist / 120) * 0.24;
+            s.vx += (dx / dist) * force - (dy / dist) * force * 0.35;
+            s.vy += (dy / dist) * force + (dx / dist) * force * 0.35;
+          }
+        }
+        s.vx = Math.max(-1.6, Math.min(1.6, s.vx * 0.992));
+        s.vy = Math.max(-1.6, Math.min(1.2, s.vy * 0.994 - 0.0018));
         s.x += s.vx;
         s.y += s.vy;
         s.angle += s.spin;
@@ -149,6 +175,8 @@ export function SesameCanvas({
     };
     document.addEventListener('visibilitychange', onVisibility);
     window.addEventListener('resize', sizeCanvas, { passive: true });
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('pointerleave', onPointerLeave, { passive: true });
 
     startLoop();
 
@@ -157,6 +185,8 @@ export function SesameCanvas({
       observer.disconnect();
       document.removeEventListener('visibilitychange', onVisibility);
       window.removeEventListener('resize', sizeCanvas);
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('pointerleave', onPointerLeave);
     };
   }, [count, converge, reducedMotion]);
 

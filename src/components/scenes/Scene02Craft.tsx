@@ -98,20 +98,36 @@ export function Scene02Craft({ lang, reducedMotion }: Scene02CraftProps) {
                 />
               </div>
 
-              {/* Flowing golden tahini line beneath ingredient stage */}
+              {/* Flowing golden tahini line with subtle liquid shimmer beneath ingredient stage */}
               <svg
                 aria-hidden="true"
-                viewBox="0 0 420 26"
-                className="mt-4 h-6 w-full max-w-sm"
+                viewBox="0 0 420 34"
+                className="mt-4 h-7 w-full max-w-sm overflow-visible"
               >
+                <defs>
+                  <linearGradient id="tahini-flow-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stopColor="#A88246" stopOpacity="0.4" />
+                    <stop offset="50%" stopColor="#D8B87E" stopOpacity="1" />
+                    <stop offset="100%" stopColor="#A88246" stopOpacity="0.4" />
+                  </linearGradient>
+                </defs>
                 <path
                   ref={pourRibbonRef}
-                  d="M 10 13 Q 110 2, 210 13 T 410 13"
+                  d="M 10 17 Q 110 3, 210 17 T 410 17"
                   fill="none"
-                  stroke="#C3A064"
-                  strokeWidth="2.5"
+                  stroke="url(#tahini-flow-grad)"
+                  strokeWidth="3.2"
                   strokeLinecap="round"
                 />
+                {!reducedMotion && (
+                  <circle r="3.5" fill="#F2D9A2">
+                    <animateMotion
+                      dur="4.8s"
+                      repeatCount="indefinite"
+                      path="M 10 17 Q 110 3, 210 17 T 410 17"
+                    />
+                  </circle>
+                )}
               </svg>
             </div>
           </div>
