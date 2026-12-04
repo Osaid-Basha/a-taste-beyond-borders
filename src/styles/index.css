@@ -1,0 +1,158 @@
+@import "tailwindcss";
+
+:root {
+  --burgundy: #721F25;
+  --burgundy-deep: #521318;
+  --gold: #C3A064;
+  --gold-bright: #D8B87E;
+  --cream: #EDE1CA;
+  --cream-light: #F6EFE2;
+  --cream-stone: #E3D3B7;
+  --chocolate: #3D2920;
+  --chocolate-deep: #1E130E;
+  --olive: #545C3D;
+  --olive-muted: #42492F;
+
+  --font-serif-en: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans-en: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif-ar: "Noto Naskh Arabic", "Cairo", serif;
+  --font-sans-ar: "Cairo", "Noto Naskh Arabic", sans-serif;
+}
+
+html {
+  scroll-behavior: auto;
+  background-color: var(--chocolate-deep);
+  color: var(--cream);
+  font-family: var(--font-sans-en);
+}
+
+html[dir="rtl"] {
+  font-family: var(--font-sans-ar);
+}
+
+body {
+  overflow-x: hidden;
+  background-color: var(--chocolate-deep);
+}
+
+/* Editorial typography utilities */
+.font-display {
+  font-family: var(--font-serif-en);
+  letter-spacing: -0.015em;
+}
+
+html[dir="rtl"] .font-display {
+  font-family: var(--font-serif-ar);
+  letter-spacing: 0;
+}
+
+.font-arabic {
+  font-family: var(--font-serif-ar);
+}
+
+.font-arabic-ui {
+  font-family: var(--font-sans-ar);
+}
+
+/* Museum texture layers */
+.texture-paper {
+  background-color: var(--cream);
+  background-image:
+    radial-gradient(circle at 18% 22%, rgba(195, 160, 100, 0.14), transparent 54%),
+    radial-gradient(circle at 82% 78%, rgba(114, 31, 37, 0.06), transparent 52%),
+    linear-gradient(180deg, rgba(255, 252, 245, 0.45) 0%, rgba(227, 211, 183, 0.35) 100%);
+}
+
+.texture-stone {
+  background-color: var(--cream-stone);
+  background-image:
+    radial-gradient(ellipse at 25% 15%, rgba(255, 250, 242, 0.55) 0%, transparent 55%),
+    radial-gradient(ellipse at 78% 85%, rgba(61, 41, 32, 0.08) 0%, transparent 55%),
+    repeating-linear-gradient(
+      90deg,
+      rgba(61, 41, 32, 0.015) 0px,
+      rgba(61, 41, 32, 0.015) 1px,
+      transparent 1px,
+      transparent 16px
+    );
+}
+
+.texture-sanctuary {
+  background-color: var(--chocolate-deep);
+  background-image:
+    radial-gradient(ellipse at 50% 15%, rgba(195, 160, 100, 0.12) 0%, transparent 58%),
+    radial-gradient(circle at 85% 75%, rgba(114, 31, 37, 0.22) 0%, transparent 52%),
+    linear-gradient(180deg, #1E130E 0%, #2B1B14 50%, #19100C 100%);
+}
+
+/* Zero-filter static CSS micro-grain (replaces heavy SVG feTurbulence + mix-blend-mode) */
+.film-grain {
+  background-image: radial-gradient(rgba(237, 225, 202, 0.045) 0.6px, transparent 0.6px);
+  background-size: 6px 6px;
+  pointer-events: none;
+}
+
+/* Skip layout/paint work for off-screen scenes */
+.scene-defer {
+  content-visibility: auto;
+  contain-intrinsic-size: 1px 860px;
+}
+
+/* Restrained Palestinian Tatreez geometric motif divider */
+.tatreez-divider {
+  height: 12px;
+  width: 100%;
+  background-image: url("data:image/svg+xml,%3Csvg width='36' height='12' viewBox='0 0 36 12' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M6 0L12 6L6 12L0 6Z' fill='%23721F25' fill-opacity='0.35'/%3E%3Cpath d='M18 2L22 6L18 10L14 6Z' fill='%23C3A064' fill-opacity='0.65'/%3E%3Cpath d='M30 0L36 6L30 12L24 6Z' fill='%23545C3D' fill-opacity='0.35'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+/* Archival golden frame shadow */
+.archive-shadow {
+  box-shadow:
+    0 24px 55px -18px rgba(30, 19, 14, 0.42),
+    0 4px 16px -4px rgba(61, 41, 32, 0.22);
+}
+
+/* Custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #1E130E;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(195, 160, 100, 0.42);
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(195, 160, 100, 0.72);
+}
+
+/* Reduced motion & accessibility */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.reduced-motion-active *,
+.reduced-motion-active *::before,
+.reduced-motion-active *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Focus outline */
+:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 3px;
+}
