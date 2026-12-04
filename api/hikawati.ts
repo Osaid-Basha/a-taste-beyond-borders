@@ -2,7 +2,7 @@ import {
   checkRateLimit,
   generateHikawatiReply,
   validateHikawatiPayload,
-} from '../shared/hikawatiEngine';
+} from '../shared/hikawatiEngine.js';
 
 interface NodeReq {
   method?: string;
